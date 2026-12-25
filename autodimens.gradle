@@ -6,6 +6,8 @@ abstract class DimensionFactory extends DefaultTask {
     @Input
     int fromDimension = 360
     @Input
+    double maxRatio = 1.15
+    @Input
     double positiveMaxDP = 600
     @Input
     double negativeMaxDP = 600
@@ -41,7 +43,7 @@ abstract class DimensionFactory extends DefaultTask {
             printWriter.println("<resources>");
             printWriter.println(dimenFileName);
 
-            double ratio = dimen / fromDimension;
+            double ratio = Math.min(dimen / fromDimension, maxRatio);
             double haftDp = ratio * 0.5;
 
             printWriter.printf("\t<dimen name=\"_0_5dp\">%.2fdp</dimen>\n", haftDp);
@@ -73,8 +75,9 @@ tasks.register("createDimension", DimensionFactory) {
     group = "autodimens"
     description = "Generates values-swXXXdp/auto_dimens.xml for every smallest-width bucket."
     resDir = file("src/main/res")
-    dimens = [0, 320, 360, 384, 390, 400, 411, 420, 433, 450, 480, 533, 540, 561, 600, 640, 673, 681, 720, 768, 800, 840, 886, 960, 1024, 1080, 1280, 1366, 1440, 1600, 1920, 2560, 3840]
+    dimens = [0, 320, 360, 384, 390, 400, 411, 420]
     fromDimension = 360
+    maxRatio = 1.15
     positiveMaxDP = 600
     negativeMaxDP = 600
     positiveMaxSP = 60

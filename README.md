@@ -5,7 +5,8 @@
 [![](https://jitpack.io/v/Akaizz/AutoDimension.svg)](https://jitpack.io/#Akaizz/AutoDimension)
 
 Scales `dp`/`sp` dimensions by the device's smallest width (`values-swXXXdp`), using a 360dp screen as the base.
-On a `sw720dp` device `@dimen/_10dp` resolves to `20dp`.
+The scale is capped at 1.15x: `@dimen/_10dp` is `10dp` on `sw360dp`, `11.42dp` on `sw411dp`, and `11.5dp` on every device from
+`sw420dp` up, including foldables and tablets, so large screens show more content instead of bigger content.
 
 > **Should you use this in a new app?** For new apps, especially Jetpack Compose apps, Google recommends
 > [Window Size Classes](https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes)
@@ -36,7 +37,7 @@ dependencyResolutionManagement {
 `module/build.gradle.kts`
 ```kotlin
 dependencies {
-    implementation("com.github.Akaizz:AutoDimension:1.0.0")
+    implementation("com.github.Akaizz:AutoDimension:1.1.0")
 }
 ```
 
@@ -85,6 +86,7 @@ Context.pxToDp(px: Number)
   **not** recreated: views that are already inflated keep the old values until you re-inflate or re-apply them.
 - Android picks the closest bucket that is **less than or equal to** the device's smallest width. Screens narrower
   than 360dp (e.g. some cover screens) use the `sw320dp` bucket, or the base 360dp values if they are narrower than 320dp.
+  `sw420dp` is the largest bucket because the scale is capped from there (`maxRatio` in [`autodimens.gradle`](autodimens.gradle)).
   If you need an exact bucket for a specific device, check its smallest width (the sample app logs
   `smallestScreenWidthDp`), add it to the `dimens` list in [`autodimens.gradle`](autodimens.gradle) and regenerate.
 
